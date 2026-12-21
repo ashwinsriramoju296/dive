@@ -67,9 +67,8 @@ Draw boxes, circles, arrows, and labels on an existing PNG.
 
 ```sh
 python3 ./dive annotate examples/annotate-base.png \
-  --box 80,60,260,150 --circle 470,150,60 \
-  --arrow 100,230,420,150 --label "90,40,Blue box" \
-  --label "390,60,Red circle" --out dive-annotated.png
+  --box 4,4,24,24 --circle 50,50,8 \
+  --arrow 4,56,56,8 --label "4,30,SMALL" --out dive-annotated.png
 ```
 
 ### `dive log [message]`
@@ -115,7 +114,7 @@ repository.
 ### `dive annotate examples/annotate-base.png`
 
 ```json
-{"session_id": "dive-32bf2eecd282472a", "seq": 11, "command_id": "cmd-f1a5b0f92094", "timestamp": "2026-12-21T01:19:22.552Z", "action": "annotate", "ok": true, "result": {"input": "examples/annotate-base.png", "output": "/tmp/real-annotated.png", "width": 640, "height": 360, "color": "#ff3b30", "thickness": 3, "label_scale": 2, "shape_count": 4, "shapes": [{"type": "box", "x": 40, "y": 40, "width": 220, "height": 120}, {"type": "circle", "cx": 360, "cy": 120, "radius": 45}, {"type": "arrow", "from": [40, 220], "to": [300, 220]}, {"type": "label", "x": 40, "y": 180, "text": "ANNOTATED"}]}}
+{"session_id": "dive-32bf2eecd282472a", "seq": 13, "command_id": "cmd-eca27f314951", "timestamp": "2026-12-21T01:28:41.094Z", "action": "annotate", "ok": true, "result": {"input": "examples/annotate-base.png", "output": "/tmp/real-annotated.png", "width": 64, "height": 64, "color": "#ff3b30", "thickness": 3, "label_scale": 2, "shape_count": 4, "shapes": [{"type": "box", "x": 4, "y": 4, "width": 24, "height": 24}, {"type": "circle", "cx": 50, "cy": 50, "radius": 8}, {"type": "arrow", "from": [4, 56], "to": [56, 8]}, {"type": "label", "x": 4, "y": 30, "text": "SMALL"}]}}
 ```
 
 ### `dive log ... --tail 3`
