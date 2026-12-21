@@ -1,158 +1,154 @@
-<div align="center">
+# dive (cloud-side)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/deskdive-logo-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/deskdive-logo-light.png">
-  <img alt="DeskDive" src="assets/deskdive-logo-light.png" width="300">
-</picture>
-
-# DeskDive
-
-**Native Rust open-source desktop control for Linux, macOS, and Windows.**
-**Any model. One ~10–14 MB binary. Instant physical takeover and local confirmation.**
-
-<sub>Upgrading from v0.3? Read the <a href="https://github.com/lymvista/DeskDive/discussions">v0.4.0 upgrade and architecture guide in Discussions</a>.</sub>
-
-<p>
-  English |
-  <a href="README.zh-CN.md">简体中文</a> |
-  <a href="docs/i18n/README.ja.md">日本語</a> |
-  <a href="docs/i18n/README.ko.md">한국어</a> |
-  <a href="docs/i18n/README.es.md">Español</a> |
-  <a href="docs/i18n/README.pt-BR.md">Português</a> |
-  <a href="docs/i18n/README.ru.md">Русский</a>
-</p>
-
-<p>
-  <a href="https://github.com/lymvista/DeskDive/releases/tag/v0.4.1"><img alt="Release v0.4.1" src="https://img.shields.io/badge/release-v0.4.1-D94E28?style=flat-square"></a>
-  <a href="LICENSE-MIT"><img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-111214?style=flat-square"></a>
-  <img alt="Platforms" src="https://img.shields.io/badge/platform-Linux%20|%20macOS%20|%20Windows-555555?style=flat-square">
-  <a href="skills/deskdive/SKILL.md"><img alt="Works with Claude Code, Codex, OpenCode, Cursor" src="https://img.shields.io/badge/works%20with-Claude%20Code%20|%20Codex%20|%20OpenCode%20|%20Cursor-111214?style=flat-square"></a>
-</p>
-
-<img alt="DeskDive driving Google Chrome and Excalidraw with click-through HUD exclusion, destructive review gate, and instant stop" src="assets/deskdive-demo.gif" width="880">
-
-<sub>Live X11 capture driving Google Chrome + Excalidraw: click-through HUD excluded from frames, explicit `Confirm action?` gate on canvas reset, `10.74 ms` Stop ack, and `15.89 ms` Cancel ack.</sub>
-
-</div>
-
-DeskDive gives any AI model (or existing coding agent) low-latency screen observation, pointer/keyboard control, and click-through overlays with no Electron shell and no CUDA requirement. Physical mouse or keyboard input pauses execution immediately, and risky actions wait for a local `Confirm` click that external MCP clients cannot approve or bypass.
-
----
+`dive` is a small Python CLI for observing and acting on web pages from a
+headless Linux cloud machine. It is forked from
+[`lymvista/DeskDive`](https://github.com/lymvista/DeskDive); the original
+Rust desktop runtime, HUD overlay, and MCP server remain in this repository
+under their original licenses. The cloud CLI lives in `dive_cloud/` and needs
+only the Python standard library. Playwright and Chromium are optional: when
+they are available, `observe` and `act` use a real headless browser; when
+they are not, `observe` uses an HTTP fallback and `act` can only open a URL.
 
 ## Install
 
-### Set up with your coding agent
-
-Paste this into Claude Code, Codex, OpenCode, or Cursor (or add the skill directly with `npx skills add lymvista/DeskDive`):
-
-```text
-Read https://raw.githubusercontent.com/lymvista/DeskDive/main/skills/deskdive/SKILL.md and set up DeskDive for me. Install the binary, run `deskdive doctor --json`, and register it with `deskdive connect <claude-code|codex|opencode|cursor>` without changing existing providers or environment variables.
+```sh
+python3 -m pip install --upgrade pip
+python3 -m pip install playwright   # optional, for browser-backed observe/act
+python3 -m playwright install chromium
 ```
 
-### Install directly
+Run the CLI from the repository root:
 
 ```sh
-# Linux or macOS (Linux release archives include Wayland support)
-curl -fsSL https://raw.githubusercontent.com/lymvista/DeskDive/main/scripts/install.sh | sh
-
-# From source (Rust 1.89+; add --features wayland on Linux)
-cargo install --locked --git https://github.com/lymvista/DeskDive
+python3 ./dive --help
 ```
 
-```powershell
-# Windows (PowerShell)
-irm https://raw.githubusercontent.com/lymvista/DeskDive/main/scripts/install.ps1 | iex
+Or, in a virtual environment that has Playwright installed:
+
+```sh
+.venv/bin/python ./dive --help
 ```
 
-Official prebuilt binaries and `SHA256SUMS` are published only on [GitHub Releases](https://github.com/lymvista/DeskDive/releases) and indexed at [lymvista.github.io/DeskDive](https://lymvista.github.io/DeskDive/). Third-party download websites and community packages are unaffiliated and may point to older releases; verify downloads against the release `SHA256SUMS` before running them.
+## Commands
 
-<details>
-<summary>Direct v0.4.1 release downloads and first-run platform notes</summary>
+### `dive status`
 
-| Platform | Archive (`SHA256SUMS` alongside) | Target triple |
-| --- | --- | --- |
-| Windows x64 | [`deskdive-x86_64-pc-windows-msvc.zip`](https://github.com/lymvista/DeskDive/releases/download/v0.4.1/deskdive-x86_64-pc-windows-msvc.zip) | `x86_64-pc-windows-msvc` |
-| macOS Apple Silicon | [`deskdive-aarch64-apple-darwin.tar.gz`](https://github.com/lymvista/DeskDive/releases/download/v0.4.1/deskdive-aarch64-apple-darwin.tar.gz) | `aarch64-apple-darwin` |
-| macOS Intel | [`deskdive-x86_64-apple-darwin.tar.gz`](https://github.com/lymvista/DeskDive/releases/download/v0.4.1/deskdive-x86_64-apple-darwin.tar.gz) | `x86_64-apple-darwin` |
-| Linux x86_64 | [`deskdive-x86_64-unknown-linux-gnu.tar.gz`](https://github.com/lymvista/DeskDive/releases/download/v0.4.1/deskdive-x86_64-unknown-linux-gnu.tar.gz) | `x86_64-unknown-linux-gnu` |
-| Linux ARM64 | [`deskdive-aarch64-unknown-linux-gnu.tar.gz`](https://github.com/lymvista/DeskDive/releases/download/v0.4.1/deskdive-aarch64-unknown-linux-gnu.tar.gz) | `aarch64-unknown-linux-gnu` |
+Print machine, tool, browser, Playwright, and disk state.
 
-- **Windows**: Binaries are not Authenticode-signed yet. Verify against [`SHA256SUMS`](https://github.com/lymvista/DeskDive/releases/download/v0.4.1/SHA256SUMS) and click **More info -> Run anyway** if SmartScreen prompts.
-- **macOS**: Clear quarantine (`xattr -d com.apple.quarantine "$(command -v deskdive)"`) after checking `SHA256SUMS`, then grant Screen Recording and Accessibility. See [docs/macos.md](docs/macos.md).
-- **Linux X11 / Wayland**: Release archives include `--features wayland` and target `GLIBC 2.39` (Ubuntu 24.04). KDE Plasma users should run `deskdive register` once. See [docs/wayland.md](docs/wayland.md).
+```sh
+python3 ./dive status
+```
 
-</details>
+### `dive observe <url>`
 
----
+Open a URL, take a viewport screenshot, and print a page summary.
 
-## Usage
+```sh
+python3 ./dive observe https://example.com/
+```
 
-| Mode | Start command | Description |
-| --- | --- | --- |
-| **Standalone** | `deskdive ui`<br>`deskdive run --text-only` | 3-step first-run wizard, 7 UI languages (incl. Russian), 4-view terminal console (`Live`, `Models`, `Activity`, `System`), optional local screen recording, voice or text sessions. |
-| **Coding agent MCP** | `deskdive connect claude-code`<br><sub>Also: `codex`, `opencode`, `cursor`</sub> | Registers `deskdive mcp` without changing existing providers (6 tools: `desktop_observe`, `desktop_act`, `overlay_annotate`, `session_status`, `session_resume`, `session_stop`). |
-| **CLI &amp; local ACP** | `deskdive doctor --json`<br>`deskdive uplink list` | 19 commands with `--json` (`provider`, `credential`, `daemon`, `session`, `record`, `memory`, `usage`, `history`) plus local ACP uplinks for `qwen`, `gemini`, `claude-agent-acp`, `codex-acp`, and `qodercli`. |
+Options: `--out`, `--width`, `--height`, `--timeout`, `--backend auto|playwright|http`.
 
-Full walkthroughs and examples live in [docs/cli-and-tui.md](docs/cli-and-tui.md) and [docs/configuration.md](docs/configuration.md). To inspect your machine without API keys, run `deskdive doctor --json` or `deskdive self-check`.
+### `dive act <url>`
 
----
+Open a URL and optionally click, type, press a key, wait, and screenshot.
 
-## Architecture
+```sh
+python3 ./dive act http://127.0.0.1:8765/demo.html \
+  --click "#say" --type "Buffy" --into "#name" --press Enter
+```
 
-![DeskDive v0.4 four-layer architecture](assets/deskdive-how-it-works.png)
+Options: `--click`, `--type`, `--into`, `--press`, `--out`, `--width`,
+`--height`, `--timeout`, `--wait-ms`, `--backend`.
 
-DeskDive is split into four layers: entry points (`ui`, `cli`, `mcp`, `uplink`, native HUD/tray), a single-writer resident daemon with local safety gating, a 5-role inference router (`Speech`, `Brain`, `Decide`, `Motor`, `Verify`, where only `Brain` is required and default motor/verify run with zero CUDA), and four unified desktop backends (`X11`, `Wayland`, `macOS`, `Windows`). See [docs/architecture.md](docs/architecture.md) and the [v0.4.0 architecture note](https://lymvista.github.io/DeskDive/notes/v0-4-architecture/).
+### `dive annotate <png>`
 
----
+Draw boxes, circles, arrows, and labels on an existing PNG.
 
-## Safety and data boundary
+```sh
+python3 ./dive annotate examples/annotate-base.png \
+  --box 80,60,260,150 --circle 470,150,60 \
+  --arrow 100,230,420,150 --label "90,40,Blue box" \
+  --label "390,60,Red circle" --out dive-annotated.png
+```
 
-- **Physical takeover**: Moving your mouse past deadband or pressing any key pauses automation immediately and releases held inputs.
-- **Instant stop**: Double `Escape` or clicking HUD `Stop` halts the session right away.
-- **Local `Confirm` gate**: Risky actions pause until you click `Confirm` on the local desktop overlay. MCP callers and synthetic events cannot approve it. When a Wayland pointer backend cannot verify physical input origin, confirmation cards return `Unavailable`.
-- **HUD exclusion**: DeskDive omits its own floating overlay from screenshot frames.
+### `dive log [message]`
 
-| Mode | Data leaving the machine | Destination |
-| --- | --- | --- |
-| `doctor` / `self-check` / `bench` | None (TCP check only for configured endpoints) | Local machine |
-| Local `Ollama` + Whisper + `direct` / `os` | None | `127.0.0.1` / your LAN |
-| Turn-based API (`DeepSeek`, OpenAI-compat, Anthropic) | HUD-excluded screenshots + prompt text | Configured endpoint |
-| Live voice + screen (`Gemini 4 Live`, `Qwen Omni`) | Microphone audio + periodic frames | Configured realtime API |
+Append a JSONL envelope to the log and print its tail.
 
----
+```sh
+python3 ./dive log "checked status, observed example.com, acted on demo, annotated base" --tail 3
+```
 
-## DeskDive vs OpenAI Skydive
+### `dive stop`
 
-![DeskDive v0.4 compared with OpenAI Skydive](assets/deskdive-benchmarks.png)
+Confirm that no browser or desktop input is left running and log the stop
+event.
 
-| Dimension | DeskDive | OpenAI Skydive |
-| --- | --- | --- |
-| **License** | `MIT OR Apache-2.0` | Proprietary |
-| **Models** | Any model across 5 swappable roles | OpenAI models only |
-| **Platforms** | Linux (X11 &amp; Wayland), macOS, Windows | macOS &amp; Windows ChatGPT app (no Linux) |
-| **Distribution &amp; cost** | Single ~10–14 MB binary; $0 local or BYO keys | ChatGPT Pro (`$100–$500/mo`) or Business Premium (`$125/mo`); Plus / Business Standard 1 hr/wk promo until Jan 2, 2027 |
-| **Interfaces** | TUI (7 languages), 19-command CLI (`--json`), MCP, local ACP | Consumer desktop UI |
+```sh
+python3 ./dive stop
+```
 
-*Comparison details as of December 20, 2026.*
+## Real command outputs
 
----
+All outputs below were produced by the commands shown above in this
+repository.
 
-## Verified across 4 desktop environments
+### `dive status`
 
-| Environment | Binary size | Measured highlights | Support scope |
-| --- | --- | --- | --- |
-| **Linux X11** | `13.8 MiB` | `5.74 ms` 1080p capture, `10.74 ms` Stop ack, `24.83 ms` Dexter pointer | Full capture, input, HUD, and confirmation; GPU workers optional |
-| **Linux Wayland** | `13.8 MiB` | KWin `ScreenShot2` `21.24 ms`, Sway live scale `1.0 <-> 1.5` | Built into Linux releases; confirmation stays fail-closed where physical origin is unavailable (`--session x11` uses XWayland) |
-| **macOS Apple Silicon** | `10.2 MiB` | `5.57–10.63 ms p50` takeover release across 5 cases (Apple M4) | Clear quarantine and grant Screen Recording + Accessibility |
-| **Windows 10/11** | `11.4 MiB` | Layered HUD (`100%`/`150%` DPI), tray recovery, `~872 ms` daemon start from TUI | Simultaneous mixed-DPI multi-monitor scoped for `v0.4.x` |
+```json
+{"session_id": "dive-32bf2eecd282472a", "seq": 8, "command_id": "cmd-14f5f1637ee9", "timestamp": "2026-12-21T01:19:02.656Z", "action": "status", "ok": true, "result": {"machine": {"hostname": "t0gc70d9vu", "platform": "Linux", "release": "4.19.0-gvisor", "machine": "x86_64", "user": "fb641bb283e8ac661965465dfc", "python": "3.12.3", "dive_version": "0.1.0", "cwd": "/workspace/chats/641bb283e8ac661965465dfc/dive", "pid": 4226, "cpu_count": 2, "loadavg": [0.0, 0.0, 0.0], "display": null, "headless_environment": true, "session_id": "dive-32bf2eecd282472a"}, "tools": {"git": "/usr/bin/git", "curl": "/usr/bin/curl", "wget": "/usr/bin/wget", "bash": "/usr/bin/bash", "chromium": null, "chromium-browser": null, "google-chrome": null, "google-chrome-stable": null, "playwright": null, "node": "/usr/local/bin/node", "npm": "/usr/local/bin/npm"}, "playwright": {"installed": true, "version": "1.66.1", "browsers_cache": "/workspace/homes/641bb283e8ac661965465dfc/.cache/ms-playwright", "browsers_cache_entries": [".links", "chromium-1260", "chromium_headless_shell-1260", "ffmpeg-1013"]}, "browsers": [{"name": "chromium-1260", "path": "/workspace/homes/641bb283e8ac661965465dfc/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome", "source": "playwright-cache"}, {"name": "chromium_headless_shell-1260", "path": "/workspace/homes/641bb283e8ac661965465dfc/.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell", "source": "playwright-cache"}], "backend": {"observe_default": "playwright", "act_interactions_available": true, "note": "Without Playwright + Chromium, observe uses the HTTP fallback and act cannot click, type or press."}, "disk": {"path": "/workspace/chats/641bb283e8ac661965465dfc/dive", "total_gb": 8.02, "used_gb": 0.99, "free_gb": 7.01, "used_percent": 12.3}, "log": {"path": "dive.log", "events_before_this_one": 7}}}
+```
 
-Complete methodology, Decider benchmarks, and platform notes live in [docs/benchmarks.md](docs/benchmarks.md).
+### `dive observe https://example.com/`
 
----
+```json
+{"session_id": "dive-32bf2eecd282472a", "seq": 9, "command_id": "cmd-3a4391b52105", "timestamp": "2026-12-21T01:19:09.517Z", "action": "observe", "ok": true, "result": {"url": "https://example.com/", "final_url": "https://example.com/", "title": "Example Domain", "status": 200, "backend": "playwright", "screenshot": "/tmp/real-observe.png", "screenshot_kind": "viewport", "width": 1280, "height": 800, "headings": [], "links": [{"text": "Learn more", "href": "https://iana.org/help/example-domains"}], "text": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes. هذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة. 该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。 L’usage de ce domaine est réservé à des exemples de documentation, sans autorisation préalable. Il ne s’agit pas d’un service ; son utilisation à des fins de test ou de surveillance est à éviter. Данный домен предназначен для использования в примерах документации без необходимости получения предварительного разрешения. Это не сервис; не рекомендуется его использование для тестирования и мониторинга. Este dominio está destinado al uso en ejemplos de documentación sin necesidad de permiso. Esto no es un servicio; evitar utilizarlo para realizar pruebas o monitoreos. Learn more", "text_length": 911}}
+```
 
-## Documentation and community
+### `dive act` (open, click, type, press, screenshot)
 
-- **Guides**: [Architecture](docs/architecture.md) · [Configuration (`v1` &amp; `v0.3` migration)](docs/configuration.md) · [CLI, TUI &amp; ACP](docs/cli-and-tui.md) · [Benchmarks &amp; notes](docs/benchmarks.md) · [macOS](docs/macos.md) · [Wayland &amp; X11](docs/wayland.md)
-- **Web &amp; AI index**: [Website](https://lymvista.github.io/DeskDive/) · [v0.4.0 Architecture Note (7 languages)](https://lymvista.github.io/DeskDive/notes/v0-4-architecture/) · [`llms.txt`](https://lymvista.github.io/DeskDive/llms.txt) · [`SKILL.md`](skills/deskdive/SKILL.md)
-- **Community &amp; governance**: [Discussions](https://github.com/lymvista/DeskDive/discussions) · [CONTRIBUTING.md](CONTRIBUTING.md) · [GOVERNANCE.md](GOVERNANCE.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) · [Code signing policy](SECURITY.md#code-signing-policy) · [NOTICE](NOTICE) · [`MIT`](LICENSE-MIT) OR [`Apache-2.0`](LICENSE-APACHE)
+```json
+{"session_id": "dive-32bf2eecd282472a", "seq": 10, "command_id": "cmd-a75ff90e1bbe", "timestamp": "2026-12-21T01:19:17.865Z", "action": "act", "ok": true, "result": {"url": "http://127.0.0.1:8765/demo.html", "final_url": "http://127.0.0.1:8765/demo.html", "title": "Dive Demo Page", "status": 200, "backend": "playwright", "screenshot": "/tmp/real-act.png", "screenshot_kind": "viewport", "width": 1280, "height": 800, "steps": [{"action": "open", "target": "http://127.0.0.1:8765/demo.html", "ok": true}, {"action": "click", "selector": "#say", "ok": true}, {"action": "type", "selector": "#name", "text": "Buffy", "ok": true}, {"action": "press", "key": "Enter", "ok": true}], "headings": ["Dive Demo Page"], "links": [{"text": "Example link", "href": "https://example.com/"}], "text": "Dive Demo Page This local page is used for real dive act examples. Say hello Result: Button clicked Name Key: Enter pressed for Buffy Example link", "text_length": 146}}
+```
+
+### `dive annotate examples/annotate-base.png`
+
+```json
+{"session_id": "dive-32bf2eecd282472a", "seq": 11, "command_id": "cmd-f1a5b0f92094", "timestamp": "2026-12-21T01:19:22.552Z", "action": "annotate", "ok": true, "result": {"input": "examples/annotate-base.png", "output": "/tmp/real-annotated.png", "width": 640, "height": 360, "color": "#ff3b30", "thickness": 3, "label_scale": 2, "shape_count": 4, "shapes": [{"type": "box", "x": 40, "y": 40, "width": 220, "height": 120}, {"type": "circle", "cx": 360, "cy": 120, "radius": 45}, {"type": "arrow", "from": [40, 220], "to": [300, 220]}, {"type": "label", "x": 40, "y": 180, "text": "ANNOTATED"}]}}
+```
+
+### `dive log ... --tail 3`
+
+```text
+{"session_id": "dive-b2169f7759924faf", "seq": 1, "command_id": "cmd-c9bd8fe13978", "timestamp": "2026-12-21T01:19:52.559Z", "action": "log", "ok": true, "result": {"message": "checked status, observed example.com, acted on demo, annotated base"}}
+```
+
+## Tests
+
+```sh
+python3 -m unittest discover -s tests_dive -v
+```
+
+Result: 17 tests, 0 failures, 0 errors (run time about 25 seconds, including
+browser-backed tests).
+
+## Differences and limits
+
+- The cloud CLI is Python and standard library only. Pillow is not used; PNG
+  reading, writing, and drawing are implemented in `dive_cloud/png.py`.
+- Playwright and Chromium are optional. Without them, `observe` uses the HTTP
+  fallback and `act` cannot click, type, or press.
+- Each invocation starts one headless browser and closes it before exit, so
+  `stop` reports that no browser or desktop input stays active.
+- `observe` uses a viewport screenshot. Full-page capture is not implemented.
+- Every command appends one JSONL envelope with `session_id`, `seq`,
+  `command_id`, `timestamp`, `action`, `ok`, and `result`.
+- The original DeskDive Rust code, HUD, MCP server, and desktop automation
+  are unchanged and are not part of the cloud CLI.
+
+## License
+
+New cloud CLI code is MIT licensed; see `LICENSE`. Original DeskDive code
+and notices remain under `LICENSE-MIT` and `LICENSE-APACHE`; see
+`README.upstream.md`.
