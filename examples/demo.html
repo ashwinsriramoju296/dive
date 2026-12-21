@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dive Demo Page</title>
+  <style>
+    body { font-family: sans-serif; margin: 40px; background: #f8fafc; color: #0f172a; }
+    main { max-width: 680px; padding: 28px; background: white; border: 1px solid #cbd5e1; border-radius: 12px; }
+    input, button { font-size: 16px; padding: 8px 10px; margin: 4px 4px 4px 0; }
+    #result, #key { font-family: monospace; color: #0f766e; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Dive Demo Page</h1>
+  <p>This local page is used for real <code>dive act</code> examples.</p>
+  <button id="say" type="button" onclick="document.getElementById('result').textContent = 'Button clicked'">Say hello</button>
+  <p>Result: <span id="result">nothing yet</span></p>
+  <label for="name">Name</label>
+  <input id="name" placeholder="Type a name">
+  <p>Key: <span id="key">no key yet</span></p>
+  <p><a href="https://example.com/">Example link</a></p>
+</main>
+<script>
+  document.getElementById('name').addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      document.getElementById('key').textContent = 'Enter pressed for ' + event.target.value;
+    }
+  });
+</script>
+</body>
+</html>
